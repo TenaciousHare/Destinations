@@ -8,20 +8,19 @@ import { toDestinations } from "../utils/destinations";
 import { losoweWartosci } from "../utils/random";
 import "../App.css";
 
+// Trzy stany pobierania. Dane istnieją tylko w wariancie "ok",
+// więc nie da się ich użyć w trakcie ładowania ani po błędzie.
+type Stan =
+  | { status: "loading" }
+  | { status: "error" }
+  | { status: "ok"; dane: Record<Airport, Destination[]> };
+
 const Generator = () => {
   const { currentUser } = useAuth();
-  const [destinations, setDestinations] = useState<
-    Record<Airport, Destination[]>
-  >({
-    KTW: [],
-    KRK: [],
-    LS: [],
-  });
+  const [stan, setStan] = useState<Stan>({ status: "loading" });
   const [selectedAirport, setSelectedAirport] = useState<Airport>("KTW");
   const [abbr, setAbbr] = useState<string[]>([]);
   const [exp, setExp] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -31,34 +30,32 @@ const Generator = () => {
         const ktw = data.filter((d) => d.airport === "KTW");
         const krk = data.filter((d) => d.airport === "KRK");
         const ls = data.filter((d) => d.airport === "LS");
-        setDestinations({ KTW: ktw, KRK: krk, LS: ls });
+        setStan({ status: "ok", dane: { KTW: ktw, KRK: krk, LS: ls } });
       } catch (err) {
         console.error(err);
-        setError(true);
-      } finally {
-        setLoading(false);
+        setStan({ status: "error" });
       }
     };
     fetchData();
   }, []);
 
   useEffect(() => {
-    if (!loading) {
-      handleGenerate();
-    }
+    handleGenerate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, selectedAirport]);
+  }, [stan, selectedAirport]);
 
   function handleGenerate() {
-    setAbbr(losoweWartosci(destinations[selectedAirport], 20, "abbreviation"));
-    setExp(losoweWartosci(destinations[selectedAirport], 20, "expansion"));
+    if (stan.status !== "ok") return;
+    const lista = stan.dane[selectedAirport];
+    setAbbr(losoweWartosci(lista, 20, "abbreviation"));
+    setExp(losoweWartosci(lista, 20, "expansion"));
   }
 
-  if (loading) {
+  if (stan.status === "loading") {
     return <div className="loading-container">Ładowanie danych z bazy...</div>;
   }
 
-  if (error) {
+  if (stan.status === "error") {
     return (
       <div className="loading-container">
         <p className="error-message">
