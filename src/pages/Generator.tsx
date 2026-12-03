@@ -4,6 +4,7 @@ import { collection, getDocs } from "firebase/firestore";
 import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/useAuth";
 import type { Airport, Destination } from "../types";
+import { toDestinations } from "../utils/destinations";
 import { losoweWartosci } from "../utils/random";
 import "../App.css";
 
@@ -26,7 +27,7 @@ const Generator = () => {
     const fetchData = async () => {
       try {
         const querySnapshot = await getDocs(collection(db, "destinations"));
-        const data = querySnapshot.docs.map((doc) => doc.data() as Destination);
+        const data = toDestinations(querySnapshot.docs);
         const ktw = data.filter((d) => d.airport === "KTW");
         const krk = data.filter((d) => d.airport === "KRK");
         const ls = data.filter((d) => d.airport === "LS");
@@ -72,6 +73,7 @@ const Generator = () => {
     <div className="wrapper">
       <div className="controls">
         <select
+          // opcje poniżej są wpisane w kodzie, więc wartość to zawsze Airport
           onChange={(e) => setSelectedAirport(e.target.value as Airport)}
           value={selectedAirport}
         >
