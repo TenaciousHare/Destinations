@@ -3,7 +3,8 @@ import { db } from "../services/firebase";
 import { collection, getDocs } from "firebase/firestore";
 import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/useAuth";
-import type { Destination, DestinationWithId } from "../types";
+import type { DestinationWithId } from "../types";
+import { toDestinations } from "../utils/destinations";
 import { compareByCountryThenCity } from "../utils/sort";
 
 const PrintTables = () => {
@@ -20,10 +21,7 @@ const PrintTables = () => {
     const fetchData = async () => {
       try {
         const querySnapshot = await getDocs(collection(db, "destinations"));
-        const data = querySnapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...(doc.data() as Destination),
-        }));
+        const data = toDestinations(querySnapshot.docs);
         setDestinations(data);
       } catch (err) {
         console.error(err);

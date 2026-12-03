@@ -13,6 +13,7 @@ import { signOut } from "firebase/auth";
 import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/useAuth";
 import type { Airport, Zone, Destination, DestinationWithId } from "../types";
+import { toDestinations } from "../utils/destinations";
 import { compareText } from "../utils/sort";
 
 type SortKey = keyof Destination;
@@ -68,10 +69,7 @@ const AdminPanel = () => {
     const unsubscribe = onSnapshot(
       q,
       (snapshot) => {
-        const data = snapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...(doc.data() as Destination),
-        }));
+        const data = toDestinations(snapshot.docs);
         setDestinations(data);
       },
       (err) => {
@@ -217,6 +215,7 @@ const AdminPanel = () => {
           />
           <select
             value={formData.zone}
+            // opcje w <select> są wpisane w kodzie, więc wartość to zawsze Zone
             onChange={(e) =>
               setFormData({ ...formData, zone: e.target.value as Zone })
             }
@@ -227,6 +226,7 @@ const AdminPanel = () => {
           </select>
           <select
             value={restrictedAirport ?? formData.airport}
+            // opcje w <select> są wpisane w kodzie, więc wartość to zawsze Airport
             onChange={(e) =>
               setFormData({ ...formData, airport: e.target.value as Airport })
             }
@@ -256,6 +256,7 @@ const AdminPanel = () => {
             <label className="filter-label">Filtruj tabelę:</label>
             <select
               value={filterAirport}
+              // opcje w <select> są wpisane w kodzie, więc wartość to zawsze FilterAirport
               onChange={(e) =>
                 setFilterAirport(e.target.value as FilterAirport)
               }
